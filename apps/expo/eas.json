@@ -1,0 +1,31 @@
+{
+  "cli": {
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "simulator": {
+      "environment": "preview",
+      "env": {
+        "WEAVE_RELEASE": "1"
+      },
+      "ios": {
+        "simulator": true,
+        "image": "sdk-57"
+      }
+    },
+    "production": {
+      "environment": "production",
+      "distribution": "store",
+      "autoIncrement": true,
+      "env": {
+        "WEAVE_RELEASE": "1"
+      },
+      "ios": {
+        "image": "sdk-57"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

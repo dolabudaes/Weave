@@ -1,0 +1,62 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      AI_PROVIDER: ${AI_PROVIDER:-local-dev-rule-analyzer}
+      AI_PROVIDER_NAME: ${AI_PROVIDER_NAME:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_TEXT_MODEL: ${AI_TEXT_MODEL:-}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      SUPPORT_EMAIL: ${SUPPORT_EMAIL:?Set SUPPORT_EMAIL}
+      WEAVE_DATA_DIR: /data
+      SQLITE_PATH: /data/weave.db
+      WEAVE_DELETION_DB_PATH: /deletions/tombstones.sqlite3
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_MODE: ${SMTP_MODE:-starttls}
+      SMTP_FROM: ${SMTP_FROM:?Set SMTP_FROM}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - weave_data:/data
+      - weave_deletions:/deletions
+    networks:
+      - backend
+      - mail_egress
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    environment:
+      WEAVE_API_DOMAIN: ${WEAVE_API_DOMAIN:?Set WEAVE_API_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - backend
+      - edge
+    depends_on:
+      api:
+        condition: service_healthy
+
+networks:
+  backend:
+    internal: true
+  edge:
+  mail_egress:
+
+volumes:
+  weave_data:
+  weave_deletions:
+  caddy_data:
+  caddy_config:

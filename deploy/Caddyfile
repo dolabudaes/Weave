@@ -1,0 +1,24 @@
+{$WEAVE_API_DOMAIN} {
+    @photoUpload {
+        method POST
+        path_regexp ^/(posts/photo|activities/[0-9]+/cover)$
+    }
+    @otherRequests {
+        not {
+            method POST
+            path_regexp ^/(posts/photo|activities/[0-9]+/cover)$
+        }
+    }
+    request_body @photoUpload {
+        max_size 9MB
+    }
+    request_body @otherRequests {
+        max_size 128KB
+    }
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options nosniff
+    }
+    encode gzip
+    reverse_proxy api:8000
+}

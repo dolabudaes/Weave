@@ -1,0 +1,9 @@
+**
+!apps
+!apps/api
+!apps/api/requirements.txt
+!apps/api/app
+!apps/api/app/*.py
+!docs
+!docs/privacy.md
+!docs/terms.md
